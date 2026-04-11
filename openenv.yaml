@@ -1,14 +1,22 @@
-version: "1.0"
-name: "content-moderator-env"
-description: "A real-world simulation of text-based content moderation triage."
-entrypoint: "baseline.py"
-tasks:
-  - id: "easy"
-    difficulty: "easy"
-    description: "Detecting harmless greetings."
-  - id: "medium"
-    difficulty: "medium"
-    description: "Identifying spam marketing patterns."
-  - id: "hard"
-    difficulty: "hard"
-    description: "Detecting direct toxic threats."
+name: "sentineltrust_os"
+version: "1.1.0"
+description: "A reasoning-focused RL environment for advanced content moderation and intent analysis."
+type: "moderation"
+
+author: "Natanshi Goyal"
+tags:
+  - "Reasoning-Gym"
+  - "Content-Safety"
+  - "NLP"
+  - "Agentic-Workflows"
+
+specification:
+  observation_space:
+    text: "string"
+    reasoning_steps: "list[string]"
+    risk_level: "float (0-1)"
+  action_space:
+    categories: ["safe", "toxic", "escalate"]
+  reward_range: [0.01, 0.99]
+
+entry_point: "server.app:main""
