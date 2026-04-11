@@ -1,13 +1,16 @@
 from pydantic import BaseModel
+from typing import List
+
+class Action(BaseModel):
+    category: str  # e.g., "safe", "toxic", "escalate"
 
 class Observation(BaseModel):
     text: str
-    difficulty: str
+    reasoning_steps: List[str]  # Added for Reasoning Gym requirements
+    risk_level: float
 
-class Action(BaseModel):
-    label: str  # Must be 'Safe', 'Spam', or 'Toxic'
-    reasoning: str
-
-class Reward(BaseModel):
-    value: float
-    feedback: str
+class State(BaseModel):
+    step_count: int
+    total_reward: float
+    is_done: bool
+    observation: Observation
