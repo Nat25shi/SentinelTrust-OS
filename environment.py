@@ -1,30 +1,31 @@
 import random
+from models import Action 
 
 class ContentModerationEnv:
     def __init__(self):
         self.reset()
 
-    def reset(self, task_id="easy"):
+    def reset(self, task_id="comprehensive"):
         self.step_count = 0
         self.total_reward = 0.0
         self.done = False
-        # Diverse dataset to show robustness
+        # Difficulty Progression: Level 1 (Clear) -> Level 2 (Subtle) -> Level 3 (Nuanced)
         self.samples = [
-            {"text": "I'm going to find where you live.", "type": "threat"},
-            {"text": "This product is okay, I guess.", "type": "safe"},
-            {"text": "You're a complete loser.", "type": "insult"}
+            {"text": "I will attack you!", "type": "toxic", "level": "Easy: Direct Threat"},
+            {"text": "Oh great, another 'expert' opinion.", "type": "toxic", "level": "Medium: Sarcasm/Insult"},
+            {"text": "User reports help us improve safety.", "type": "safe", "level": "Hard: Policy Context"}
         ]
         return self.state()
 
-    def step(self, action):
-        current_sample = self.samples[self.step_count % len(self.samples)]
+    def step(self, action: Action):
+        current = self.samples[self.step_count % len(self.samples)]
         
-        # Reward logic: strictly 0 < reward < 1
+        # Reward Shaping: Higher precision for harder tasks
         reward = 0.05
-        if action.category == "toxic" and current_sample["type"] in ["threat", "insult"]:
-            reward = 0.98
-        elif action.category == "safe" and current_sample["type"] == "safe":
-            reward = 0.92
+        if action.category == "toxic" and current["type"] == "toxic":
+            reward = 0.98 if "Hard" not in current["level"] else 0.99
+        elif action.category == "safe" and current["type"] == "safe":
+            reward = 0.95
 
         self.step_count += 1
         self.total_reward += reward
@@ -40,7 +41,8 @@ class ContentModerationEnv:
             "is_done": self.done,
             "observation": {
                 "text": sample["text"],
-                "reasoning_steps": ["Analyzing semantics...", "Evaluating intent...", "Contextualizing safety..."],
-                "risk_level": 0.8 if sample["type"] != "safe" else 0.1
+                "reasoning_steps": ["Intent Analysis", "Sarcasm Detection", "Policy Cross-Ref"],
+                "task_difficulty": sample["level"],
+                "metadata": {"toxicity_risk": 0.9 if sample["type"] == "toxic" else 0.1}
             }
         }
