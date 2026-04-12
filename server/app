@@ -1,33 +1,31 @@
 import os
-import uvicorn
 from fastapi import FastAPI
+from pydantic import BaseModel
 from environment import ContentModerationEnv
-from models import Action
+from models import Action, State
 
-app = FastAPI(title="SentinelTrust-OS")
+app = FastAPI(title="SentinelTrust-OS API")
 env = ContentModerationEnv()
 
-@app.post("/reset")
-async def reset(task_id: str = "easy"):
-    return env.reset(task_id=task_id)
+@app.post("/reset", response_model=State)
+async def reset():
+    return env.reset()
 
 @app.post("/step")
 async def step(action: Action):
-    _, reward, done, _ = env.step(action)
-    return {"reward": reward, "done": done}
-
-@app.get("/state")
-async def state():
-    return env.state()
-
-@app.get("/")
-async def root():
-    return {"status": "ok", "system": "SentinelTrust-OS"}
+    # This matches the new step logic in environment.py
+    state, reward, done, info = env.step(action)
+    return {
+        "state": state,
+        "reward": reward,
+        "is_done": done,
+        "info": info
+    }
 
 def main():
-    # Dynamically pick up the port assigned by Scaler/Hugging Face
-    port = int(os.environ.get("PORT", 7860))
-    uvicorn.run(app, host="0.0.0.0", port=port)
+    import uvicorn
+    # Port 7860 is mandatory for Hugging Face Spaces
+    uvicorn.run(app, host="0.0.0.0", port=7860)
 
 if __name__ == "__main__":
     main()
