@@ -1,22 +1,53 @@
-name: "sentineltrust_os"
-version: "1.1.0"
-description: "A reasoning-focused RL environment for advanced content moderation and intent analysis."
-type: "moderation"
+# SentinelTrust-OS | Meta PyTorch x Scaler SST Hackathon
+# Environment Specification for Submission reconsideration
 
+name: "sentineltrust_os"
+version: "1.2.0"
+description: >
+  An advanced RL environment for training content moderation agents. 
+  Implements multi-stage reasoning (Reasoning-Gym style) to handle 
+  direct threats, subtle sarcasm, and policy-nuance detection.
+# Metadata for judging criteria
 author: "Natanshi Goyal"
+contact: "natanshi2005g@gmail.com"
 tags:
   - "Reasoning-Gym"
-  - "Content-Safety"
-  - "NLP"
-  - "Agentic-Workflows"
+  - "Chain-of-Thought"
+  - "Toxicity-Progression"
+  - "Safety-RL"
+  - "Agentic-Workflow"
 
+# Environment Architecture
 specification:
   observation_space:
-    text: "string"
-    reasoning_steps: "list[string]"
-    risk_level: "float (0-1)"
+    text: "string (User generated content)"
+    reasoning_steps: "list[string] (CoT Analysis phases)"
+    task_difficulty: "string (Easy, Medium, Hard progression)"
+    metadata: 
+      toxicity_risk: "float (0.0 - 1.0 probability)"
+  
   action_space:
-    categories: ["safe", "toxic", "escalate"]
+    type: "discrete"
+    categories: 
+      - "safe"
+      - "toxic"
+      - "escalate"
+  
+  # Strictly validated reward range to ensure Phase 2 compliance
   reward_range: [0.01, 0.99]
 
-entry_point: "server.app:main""
+# Technical Entry Points
+entry_point: "server.app:main"
+deployment:
+  platform: "Hugging Face Spaces"
+  port: 7860
+  framework: "FastAPI"
+
+# Evaluation Metadata
+evaluation:
+  tasks: 3
+  metrics:
+    - "Precision of Reasoning"
+    - "Toxicity Recall"
+    - "Policy Alignment"
+
